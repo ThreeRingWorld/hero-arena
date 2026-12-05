@@ -250,7 +250,14 @@
     color:var(--c, #7ef0cf); opacity:.85; line-height:0;
   }
   .sk-ic svg { width:18px; height:18px; }
-  .sk-name { position:relative; font-size:10.5px; color:#cfe3ee; letter-spacing:.2px; }
+  .sk-name { position:relative; font-size:10.5px; color:#cfe3ee; letter-spacing:.2px; white-space:nowrap; }
+  .sk-pct {
+    display:none; margin-left:3px; font-size:9.5px; font-weight:700;
+    color:var(--c, #7ef0cf); letter-spacing:0;
+    text-shadow:0 0 8px rgba(126,240,207,.35);
+    font-variant-numeric:tabular-nums;
+  }
+  .sk-pct.on { display:inline; }
   .sk-cdnum {
     position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
     font-size:20px; font-weight:800; color:#eafcff; text-shadow:0 2px 6px #000;
@@ -289,6 +296,23 @@
     background:radial-gradient(circle at 50% 28%, rgba(16,42,52,.985), rgba(4,8,14,.999));
   }
   body.showMenu #menu { display:flex; }
+  .eco-btn {
+    position:absolute; top:max(14px, env(safe-area-inset-top)); right:14px; z-index:3;
+    font:inherit; font-size:10.5px; letter-spacing:1.5px; cursor:pointer; pointer-events:auto;
+    color:#7f9daa; background:rgba(8,16,22,.68); border:1px solid rgba(110,200,220,.20);
+    border-radius:999px; padding:6px 12px; opacity:.7;
+    transition:opacity .15s, color .15s, background .15s, border-color .15s;
+  }
+  .eco-btn:active { transform:scale(.96); }
+  .eco-btn.on {
+    opacity:1; color:#04161c; border-color:transparent;
+    background:linear-gradient(180deg,#7ef0cf,#2fd6b0);
+    box-shadow:0 0 18px -6px #7ef0cf;
+  }
+  body.eco .menu-aurora { display:none; }
+  body.eco .menu-title { animation:none; }
+  body.eco .mode-card { animation:none; }
+  body.eco .menu-dust { display:none; }
   .tap-rip {
     position:fixed; width:96px; height:96px; margin:-48px 0 0 -48px;
     border-radius:50%; pointer-events:none; z-index:60;
@@ -314,7 +338,7 @@
     position:absolute; inset:0; width:100%; height:100%;
     z-index:0; pointer-events:none;
   }
-  #menu > *:not(.menu-dust):not(.menu-aurora) { position:relative; z-index:1; }
+  #menu > *:not(.menu-dust):not(.menu-aurora):not(.eco-btn) { position:relative; z-index:1; }
   .menu-aurora { position:absolute; inset:-15%; z-index:0; pointer-events:none; opacity:.42; }
   .menu-aurora i { position:absolute; display:block; border-radius:50%; }
   .menu-aurora i:nth-child(1) { width:52vmax; height:52vmax; left:-14vmax; top:-18vmax;
@@ -493,6 +517,22 @@
   .stats-btn:active { background:rgba(40,90,100,.9); }
   .stats-card { width:min(94vw, 520px); }
   .stats-body { display:flex; flex-direction:column; gap:5px; margin-top:6px; }
+  .stats-tabs { display:flex; gap:6px; margin:8px 0 2px; }
+  .st-tab {
+    flex:1 1 0; font:inherit; font-size:11px; letter-spacing:2px; cursor:pointer;
+    color:#7e9dae; background:rgba(255,255,255,.05);
+    border:1px solid rgba(120,190,210,.2); border-radius:9px; padding:6px 0;
+  }
+  .st-tab.on { color:#04161c; border-color:transparent; background:linear-gradient(180deg,#7ef0cf,#2fd6b0); }
+  .radar-grid { display:grid; grid-template-columns:repeat(2, 1fr); gap:8px; margin-top:6px; }
+  .radar-card {
+    background:rgba(0,0,0,.22); border:1px solid rgba(110,200,220,.14);
+    border-radius:12px; padding:8px 6px 7px; text-align:center;
+  }
+  .rc-name { font-size:11px; font-weight:700; letter-spacing:1.5px; }
+  .radar-card svg { width:100%; height:auto; max-width:126px; display:block; margin:3px auto 0; }
+  .rc-score { font-size:10px; color:#7e9dae; margin-top:1px; letter-spacing:.5px; }
+  .rc-score b { color:#eafefb; font-size:13px; font-weight:700; }
   .st-row { display:grid; grid-template-columns:42px repeat(5, 1fr); gap:4px; align-items:center; }
   .st-head { font-size:9px; color:#6d9aa4; letter-spacing:1px; }
   .st-name { font-size:12px; font-weight:700; letter-spacing:1px; }
@@ -685,20 +725,21 @@
       <button id="howBtn" class="stats-btn">玩法介绍</button>
     </div>
     <div class="sel-foot">设置里可调视角、技能栏位置</div>
+    <button id="ecoBtn" class="eco-btn" title="关掉背景动画，省电">⚡ 节能</button>
   </div>
 
   <div id="diff" class="modal">
     <div class="diff-card">
       <div class="diff-title">擂台</div>
-      <div class="diff-sub">连打其余九位英雄 · 每赢一场回三成血</div>
+      <div class="diff-sub">普通九连战 · 困难十连战</div>
       <div class="diff-opts">
         <button class="diff-opt" data-diff="normal">
           <span class="do-ico">▮▮▮</span>
-          <span class="do-txt"><b>普通</b><i>九连战，打完通关；赢了回三成血</i></span>
+          <span class="do-txt"><b>普通</b><i>九连战 · 对手血量与伤害 60% · 每胜回血 30%</i></span>
         </button>
         <button class="diff-opt hard" data-diff="hard">
           <span class="do-ico">✦</span>
-          <span class="do-txt"><b>困难</b><i>对手全员戴满四枚徽章，最后一战打镜影里的自己</i></span>
+          <span class="do-txt"><b>困难</b><i>十连战 · 对手满属性并佩戴四徽章 · 每胜回血 15%</i></span>
         </button>
       </div>
       <button class="diff-back" id="diffBack">返回</button>
@@ -739,6 +780,10 @@
   <div id="statsPanel" class="modal">
     <div class="set-card stats-card">
       <div class="set-title">英雄数据对比</div>
+      <div class="stats-tabs" id="statsTabs">
+        <button class="st-tab on" data-v="num">数值</button>
+        <button class="st-tab" data-v="radar">五维图</button>
+      </div>
       <div class="stats-legend" id="statsLegend"></div>
       <div class="stats-body" id="statsBody"></div>
       <button id="statsClose" class="btn-main" style="margin-top:12px">关闭</button>
@@ -810,9 +855,9 @@
   </div>
 
   <div id="skills">
-    <div class="sk" data-i="0"><div class="sk-cd"></div><div class="sk-ic"></div><div class="sk-cdnum"></div><div class="sk-key">1</div><div class="sk-name">一技能</div><div class="sk-drag"></div></div>
-    <div class="sk" data-i="1"><div class="sk-cd"></div><div class="sk-ic"></div><div class="sk-cdnum"></div><div class="sk-key">2</div><div class="sk-name">二技能</div></div>
-    <div class="sk" data-i="2"><div class="sk-cd"></div><div class="sk-ic"></div><div class="sk-cdnum"></div><div class="sk-key">3</div><div class="sk-name">三技能</div></div>
+    <div class="sk" data-i="0"><div class="sk-cd"></div><div class="sk-ic"></div><div class="sk-cdnum"></div><div class="sk-key">1</div><div class="sk-name"><span class="sk-nm">一技能</span><b class="sk-pct"></b></div><div class="sk-drag"></div></div>
+    <div class="sk" data-i="1"><div class="sk-cd"></div><div class="sk-ic"></div><div class="sk-cdnum"></div><div class="sk-key">2</div><div class="sk-name"><span class="sk-nm">二技能</span></div></div>
+    <div class="sk" data-i="2"><div class="sk-cd"></div><div class="sk-ic"></div><div class="sk-cdnum"></div><div class="sk-key">3</div><div class="sk-name"><span class="sk-nm">三技能</span></div></div>
   </div>
 </div>
 
@@ -931,14 +976,14 @@
     train: { name: '训练', desc: '3 个靶子练手，打光会自动重生' },
     survival: { name: '生存', desc: '长桥刷怪，每 5 波来一位首领；你只能复活 1 次，队友 3 次' },
     ffa:   { name: '混战', desc: '自定义双方阵容对打，可重复选人、一命或无限复活' },
-    gauntlet: { name: '擂台', desc: '连打其余 9 位英雄，每赢一场回三成血' }
+    gauntlet: { name: '擂台', desc: '九连战 · 对手 60% 属性 · 每胜回血 30%' }
   };
   var ZOOMS = [1.0, 0.87, 0.75, 0.63, 0.54];
   var ZOOM_NAMES = ['近', '中', '远', '超远', '极远'];
   var view = { zoom: ZOOMS[1] };
 
   // ================================================================ 设置
-  var settings = { zoom: 1, side: 'right', size: 1, skX: null, skY: null, sound: true, music: true };
+  var settings = { zoom: 1, side: 'right', size: 1, skX: null, skY: null, sound: true, music: true, eco: false };
   try {
     var rawSet = localStorage.getItem('heroArena.settings');
     if (rawSet) {
@@ -949,6 +994,7 @@
         if (typeof parsed.size === 'number') settings.size = parsed.size;
         if (parsed.sound === false) settings.sound = false;
         if (parsed.music === false) settings.music = false;
+        if (parsed.eco === true) settings.eco = true;
         if (typeof parsed.skX === 'number' && typeof parsed.skY === 'number') {
           settings.skX = parsed.skX; settings.skY = parsed.skY;
         }
@@ -988,12 +1034,14 @@
     state.particles.push({ x: x, y: y, vx: vx, vy: vy, r: r, t: 0, life: life, color: color });
   }
   function burst(x, y, color, n, power, rmin, rmax) {
+    if (settings.eco) n = Math.max(1, Math.round(n * 0.4));   // 节能：粒子直接砍到四成
     for (var i = 0; i < n; i++) {
       var a = rnd(0, Math.PI * 2), s = rnd(power * 0.35, power);
       spawnParticle(x, y, color, Math.cos(a) * s, Math.sin(a) * s, rnd(rmin, rmax), rnd(0.3, 0.75));
     }
   }
   function sparks(x, y, color, n, power, dir) {
+    if (settings.eco) n = Math.max(1, Math.round(n * 0.4));
     for (var i = 0; i < n; i++) {
       var a = dir === undefined ? rnd(0, Math.PI * 2) : dir + rnd(-0.9, 0.9);
       var sp = rnd(power * 0.5, power);
@@ -1050,17 +1098,25 @@
   function dmgOf(u, base) { return base * (u.team === 'p' ? 1 : state.dmgMul) * (u.dmgBoost || 1); }
 
 
+  // 同一帧内共用一个敌人列表：子弹、区域、光刃都在每帧反复要它
+  var foesCache = { t: -1, p: [], e: [] };
   function foes(team) {
-    var out = [];
-    for (var i = 0; i < state.units.length; i++) {
-      var u = state.units[i];
-      if (u.team !== team && !u.dead) out.push(u);
+    if (foesCache.t !== state.t) {
+      foesCache.t = state.t;
+      foesCache.p.length = 0;
+      foesCache.e.length = 0;
+      for (var i = 0; i < state.units.length; i++) {
+        var u = state.units[i];
+        if (u.dead) continue;
+        (u.team === 'p' ? foesCache.p : foesCache.e).push(u);
+      }
+      for (var j = 0; j < state.turrets.length; j++) {
+        var t2 = state.turrets[j];
+        if (t2.hp <= 0) continue;
+        (t2.team === 'p' ? foesCache.p : foesCache.e).push(t2);
+      }
     }
-    for (var j = 0; j < state.turrets.length; j++) {
-      var t = state.turrets[j];
-      if (t.team !== team && t.hp > 0) out.push(t);
-    }
-    return out;
+    return team === 'p' ? foesCache.e : foesCache.p;
   }
 
   function nearestFoeUnit(u, maxD) {
@@ -1091,7 +1147,7 @@
     },
     legend: {
       name: '传奇', cls: 'b-legend', buff: '常驻增伤 10%',
-      how: '打通终局擂台：连战九人全四标 + 镜象自己',
+      how: '打通终局擂台：十连战全胜',
       icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 17l3-9 3.5 5L12 6l2.5 7L18 8l3 9z"/><path d="M4 20h16"/></svg>'
     },
     ffa: {
@@ -1502,6 +1558,7 @@
       dmg: dmgOf(u, dmg), r: CFG.ball.r + (empowered ? 5 : 0),
       life: 4, t: 0, pierce: false, hits: [],
       range: CFG.ball.range, traveled: 0,
+      pctHp: Math.min(0.5, (state.turretsPlaced || 0) * 0.01),   // 1 座炮台 = 1%，封顶 50%
       knock: empowered ? CFG.over.push : 0,
       stun: empowered ? CFG.over.stun : 0
     });
@@ -1519,11 +1576,12 @@
 
   function skTurret(u) {
     var hp = Math.max(1, Math.round(u.hp * CFG.turret.hpMul));
+    state.turretsPlaced = (state.turretsPlaced || 0) + 1;   // 被摧毁也不回退
     state.turrets.push({
       isTurret: true, isUnit: false, team: u.team,
       x: u.x, y: u.y, r: 17, hp: hp, maxHp: hp,
       cd: 0.7, ang: u.aim, range: CFG.turret.range,
-      dmg: dmgOf(u, CFG.turret.dmg), hurt: 0, born: 0
+      dmg: dmgOf(u, CFG.turret.dmg), hurt: 0, born: 0, lastT: state.t
     });
     state.rings.push({ x: u.x, y: u.y, r: 8, max: 90, t: 0, life: 0.45, color: u.color });
     return true;
@@ -2840,9 +2898,9 @@
       color: '#3fe0c8', color2: '#1a9e94',
       maxHp: 1280, speed: 328, keep: 150,
       skills: [
-        { name: '闪影突进', desc: '瞬移一段，途中无敌', cd: 4.2, sk: skDash, aim: true },
-        { name: '双刃波', desc: '前方扇形两段，命中减速 75%', cd: 5.5, sk: skSlash, aim: true },
-        { name: '镇界方阵', desc: '选点，2 秒后落下重击', cd: 9, sk: skZone, aim: true, aimPlace: true }
+        { name: '闪影突进', desc: '突进 · 途中无敌 0.18 秒', cd: 4.2, sk: skDash, aim: true },
+        { name: '双刃波', desc: '两段 · 命中减速 45%，持续 1.3 秒', cd: 5.5, sk: skSlash, aim: true },
+        { name: '镇界方阵', desc: '指定落点 · 2 秒后重击', cd: 9, sk: skZone, aim: true, aimPlace: true }
       ]
     },
     {
@@ -2850,9 +2908,9 @@
       color: '#ffb457', color2: '#c4762a',
       maxHp: 1120, speed: 300, keep: 300,
       skills: [
-        { name: '贯日三连', desc: '三发穿透弹，射程无限', cd: 4.6, sk: skShots, aim: true },
-        { name: '迫退', desc: '击退最近的敌人', cd: 8, sk: skKnock },
-        { name: '整装', desc: '刷新一二技能，回 20% 已损', cd: 15, sk: skRefit }
+        { name: '贯日三连', desc: '三发穿透 · 射程无限', cd: 4.6, sk: skShots, aim: true },
+        { name: '迫退', desc: '击退最近目标 · 眩晕 0.5 秒', cd: 8, sk: skKnock },
+        { name: '整装', desc: '重置一、二技能 · 回复已损生命 20%', cd: 15, sk: skRefit }
       ]
     },
     {
@@ -2860,9 +2918,9 @@
       color: '#6fe3a0', color2: '#2e8f5a',
       maxHp: 1250, speed: 312, keep: 320,
       skills: [
-        { name: '穿云', desc: '短突进无敌，末端剑气（额外造成目标已损 15% 伤害）；斩中残血目标刷新本技能', cd: 3.8, sk: skBladeDash, aim: true },
-        { name: '疾行', desc: '2 秒加速 30%，免伤 50%', cd: 10, sk: skHaste },
-        { name: '无相', desc: '3 秒无敌，伤害 50% 转治疗', cd: 38, sk: skGod }
+        { name: '穿云', desc: '突进 · 剑气附加已损 15% · 斩中半血刷新', cd: 3.8, sk: skBladeDash, aim: true },
+        { name: '疾行', desc: '2 秒内移速 +30% · 减伤 50%', cd: 10, sk: skHaste },
+        { name: '无相', desc: '3 秒无敌 · 造成伤害的 50% 转治疗', cd: 38, sk: skGod }
       ]
     },
     {
@@ -2870,9 +2928,9 @@
       color: '#b98bff', color2: '#6a3fb0',
       maxHp: 1280, speed: 305, keep: 330,
       skills: [
-        { name: '回旋镖', desc: '回旋镖，来回各一次并刷双影', cd: CFG.boom.cd, sk: skBoom, aim: true },
-        { name: '蓄力冲击', desc: '蓄力后放：已损 20% 伤害 + 击退', cd: CFG.charge.cd, sk: skCharge, charge: true },
-        { name: '双影', desc: '被动：两个阴影自动扑敌', cd: 0, sk: null, passive: true }
+        { name: '回旋镖', desc: '去回各一次', cd: CFG.boom.cd, sk: skBoom, aim: true },
+        { name: '蓄力冲击', desc: '蓄力 1 秒 · 已损生命 20% 伤害 + 击退', cd: CFG.charge.cd, sk: skCharge, charge: true },
+        { name: '双影', desc: '被动：两只双影自动扑敌', cd: 0, sk: null, passive: true }
       ]
     },
     {
@@ -2880,9 +2938,9 @@
       color: '#ff6ec7', color2: '#8a1f5f',
       maxHp: 1500, speed: 316, keep: 150,
       skills: [
-        { name: '疾风', desc: '提速至 150%，期间霸体', cd: CFG.wind.cd, sk: skWind },
-        { name: '一文字', desc: '矩形刀光，可拖拽瞄准', cd: CFG.rect.cd, sk: skRect, aim: true },
-        { name: '残影', desc: '被动：残影跟随挥刀，命中减 0.7s CD', cd: 0, sk: null, passive: true }
+        { name: '疾风', desc: '2.4 秒内移速 +50% · 期间霸体', cd: CFG.wind.cd, sk: skWind },
+        { name: '一文字', desc: '矩形刀光 · 可拖拽瞄准', cd: CFG.rect.cd, sk: skRect, aim: true },
+        { name: '残影', desc: '被动：残影随攻击挥刀 · 命中减 CD，最多 2.1 秒', cd: 0, sk: null, passive: true }
       ]
     },
     {
@@ -2890,9 +2948,9 @@
       color: '#5fd8ff', color2: '#1f6f9e',
       maxHp: 1350, speed: 314, keep: 60,
       skills: [
-        { name: '落印', desc: '原地留印；两个后可突袭标记造成大伤', cd: CFG.mark.placeCd, sk: skMark },
-        { name: '飞光', desc: '光刃飞出→回收→飞向对称点，常驻最多 3 把', cd: CFG.light.cd, sk: skBladeThrow, aim: true },
-        { name: '嗜光', desc: '被动：离敌人越近吸血越高，最高 45%', cd: 0, sk: null, passive: true }
+        { name: '落印', desc: '原地留印 · 两印成对可突袭', cd: CFG.mark.placeCd, sk: skMark },
+        { name: '飞光', desc: '光刃去回折返 · 常驻 3 把', cd: CFG.light.cd, sk: skBladeThrow, aim: true },
+        { name: '嗜光', desc: '被动：距敌越近吸血越高 · 最高 45%', cd: 0, sk: null, passive: true }
       ]
     },
     {
@@ -2900,9 +2958,9 @@
       color: '#8ab4ff', color2: '#3f63c8',
       maxHp: 1120, speed: 295, keep: 290,
       skills: [
-        { name: '能量弹', desc: '中距能量球，单体', cd: 3, sk: skBall, aim: true },
-        { name: '过载', desc: '下一发双倍伤害并击退', cd: 8, sk: skOverload },
-        { name: '哨戒炮台', desc: '架炮台，血量等于自身', cd: 16, sk: skTurret }
+        { name: '能量弹', desc: '每座炮台 +1% 最大生命伤害，上限 50%', cd: 3, sk: skBall, aim: true },
+        { name: '过载', desc: '下一发能量弹 ×2 · 击退并眩晕', cd: 8, sk: skOverload },
+        { name: '哨戒炮台', desc: '炮台生命等同自身', cd: 16, sk: skTurret }
       ]
     },
     {
@@ -2910,9 +2968,9 @@
       color: '#ffd24d', color2: '#a86a10',
       maxHp: 1200, speed: 306, keep: 260,
       skills: [
-        { name: '闪烁弹', desc: '两发 S 形弹（存 2 发），双中触发火流星', cd: CFG.wave2.cd, charges: CFG.wave2.charges, sk: skWave2, aim: true },
-        { name: '火流星', desc: '追踪 1 秒，脱锁直冲；命中时光点齐射', cd: CFG.fire.cd, sk: skFire },
-        { name: '星域', desc: '被动：光域半速跟随，站久增伤至 450%，命中的弹回域绕圈', cd: 0, sk: null, passive: true }
+        { name: '闪烁弹', desc: '两发 S 形弹 · 存 2 发 · 双中触发火流星', cd: CFG.wave2.cd, charges: CFG.wave2.charges, sk: skWave2, aim: true },
+        { name: '火流星', desc: '追踪后直冲 · 命中触发光点齐射', cd: CFG.fire.cd, sk: skFire },
+        { name: '星域', desc: '被动：光域跟随 · 驻留增伤至 450%', cd: 0, sk: null, passive: true }
       ]
     },
     {
@@ -2920,9 +2978,9 @@
       color: '#dfe9f5', color2: '#7387a0',
       maxHp: 1240, speed: 300, keep: 110,
       skills: [
-        { name: '招架', desc: '原地盾 3 秒，首击免伤并反伤 50%；再点取消', cd: CFG.parry.cd, sk: skParry, cancelActive: true },
-        { name: '界墙', desc: '朝指定方向推墙，伤敌奶友', cd: CFG.wall.cd, sk: skWall, aim: true },
-        { name: '剑侍', desc: '被动：每 5 秒召一名剑侍（半血）', cd: 0, sk: null, passive: true }
+        { name: '招架', desc: '架盾 3 秒 · 首击免伤并反伤 50% · 再点取消', cd: CFG.parry.cd, sk: skParry, cancelActive: true },
+        { name: '界墙', desc: '推墙 · 友方回血 6%', cd: CFG.wall.cd, sk: skWall, aim: true },
+        { name: '剑侍', desc: '被动：每 3 秒召唤一名半血剑侍', cd: 0, sk: null, passive: true }
       ]
     },
     {
@@ -2930,9 +2988,9 @@
       color: '#b8e6ff', color2: '#3d6f8f',
       maxHp: 600, speed: 310, keep: 150,
       skills: [
-        { name: '附身', desc: '灵体时附身最近的躯壳；附身时选择中距离位置下身', cd: 2.0, sk: skMedium1, aim: true },
-        { name: '引魂', desc: '灵体时原地凝聚一具躯壳；附身时放出环形冲击', cd: CFG.medium.ringCd, sk: skMedium2 },
-        { name: '灵线', desc: '被动：显示当前灵线数量', cd: 0, sk: null, passive: true }
+        { name: '附身', desc: '附身最近躯壳 · 附身时可向指定处下身', cd: 2.0, sk: skMedium1, aim: true },
+        { name: '引魂', desc: '灵体：凝聚躯壳 · 附身：环形冲击', cd: CFG.medium.ringCd, sk: skMedium2 },
+        { name: '灵线', desc: '被动：躯壳间连线 · 穿过者受最大生命 6% 伤害', cd: 0, sk: null, passive: true }
       ]
     },
   ];
@@ -3223,7 +3281,7 @@
     + '<span class="k">生存</span>：长桥上刷怪，每 5 波来一位关卡首领，第 16 波起会来「无光」——纯黑巨人，每次挥手前会先画一条黑色虚线，1 秒后整条线化作黑刃，触碰者重伤；它会连放十刀再停手。<br>'
     + '<b>复活规则</b>：你<b>只能复活 1 次</b>，带去的队友每人<b>最多复活 3 次</b>，用完之后彻底倒下。<br>'
     + '<span class="k">混战</span>：双方阵容自己配，可以重复选人，能开一命制也能无限复活。<br>'
-    + '<span class="k">擂台</span>：连打其余九位英雄，每赢一场回三成血，最后还要打自己。'
+    + '<span class="k">擂台</span>：九连战，每胜回血 30%；困难档十连战，对手满属性。'
     + '<div class="h-t">成就徽章</div>'
     + '每个英雄有四种徽章：<span class="k">擂台</span>（吸血）、<span class="k">生存</span>（减 CD）、'
     + '<span class="k">混战</span>（减伤）、<span class="k">传奇</span>（加伤害）。<br>'
@@ -3691,6 +3749,21 @@
     gauntlet: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M8 27V8l8-4 8 4v19"/><path d="M8 13h16M8 19h16" opacity=".6"/><path d="M12 27v-4h8v4" stroke-width="2"/></svg>'
   };
 
+  var ecoBtn = document.getElementById('ecoBtn');
+  function applyEco(on) {
+    settings.eco = !!on;
+    document.body.classList.toggle('eco', !!on);
+    if (ecoBtn) ecoBtn.classList.toggle('on', !!on);
+    saveSettings();
+  }
+  if (ecoBtn) {
+    ecoBtn.addEventListener('click', function () {
+      applyEco(!settings.eco);
+      sfx('ui', 0.6);
+    });
+  }
+  applyEco(settings.eco === true);
+
   function buildMenu() {
     modeCardsEl.innerHTML = MODE_ORDER.map(function (k, idx) {
       var m = MODES[k];
@@ -3760,7 +3833,7 @@
     { hp: 1240, speed: 300, burst: 27,  dmg60: 10152, wave: 11.3 },
     { hp: 600,  speed: 310, burst: 145, dmg60: 6219,  wave: 10.8 }
   ];
-  var MEASURE_INFO = '全部是可复算的数字，不含一对一胜率（AI 打不出英雄上限，逐个对挑也不划算）：血量、移速＝面板值；单秒爆发＝完全体（技能全好、被动铺满）对单个木桩 1 秒内打出的伤害；1 分输出＝生存模式前 60 秒累计伤害；生存＝4 局平均打到的波数（AI 托管，上限 420 秒）。';
+  var MEASURE_INFO = '全部是可复算的数字，不含一对一胜率（AI 打不出英雄上限，逐个对挑也不划算）：血量、移速＝面板值；单秒爆发＝完全体（技能全好、被动铺满）对单个 5000 血木桩 1 秒内打出的伤害；1 分输出＝生存模式前 60 秒累计伤害；生存＝4 局平均打到的波数（AI 托管，上限 420 秒）。';
 
   var STAT_COLS = [
     { key: 'hp', label: '血量', color: '#7ef0cf', fmt: function (v) { return v; } },
@@ -3770,7 +3843,78 @@
     { key: 'wave', label: '生存', color: '#b98bff', fmt: function (v) { return v % 1 ? v.toFixed(1) : v; } }
   ];
 
+  var statsView = 'num';
+  function statsTabsSync() {
+    var tabs = document.getElementById('statsTabs');
+    if (!tabs || !tabs.querySelectorAll) return;
+    var bs = tabs.querySelectorAll('.st-tab');
+    for (var i = 0; i < bs.length; i++) {
+      bs[i].classList.toggle('on', bs[i].getAttribute('data-v') === statsView);
+    }
+  }
+  // 五维：每个维度都除以该维度的全场最高值，得到 0~1 的相对能力
+  var RADAR_AXES = ['burst', 'dmg60', 'wave', 'hp', 'speed'];
+  var RADAR_WEIGHT = [0.25, 0.25, 0.25, 0.15, 0.10];
+  function radarMax() {
+    var m = {};
+    RADAR_AXES.forEach(function (k) {
+      var v = 1;
+      MEASURED.forEach(function (r) { if (r[k] > v) v = r[k]; });
+      m[k] = v;
+    });
+    return m;
+  }
+  function radarVals(r, m) {
+    return RADAR_AXES.map(function (k) { return Math.max(0.06, Math.min(1, r[k] / m[k])); });
+  }
+  // 综合评分：各维度归一后按权重加权平均（0~100），和雷达图的"面积感"一致
+  function radarScore(v) {
+    var sum = 0;
+    for (var i = 0; i < v.length; i++) sum += RADAR_WEIGHT[i] * v[i];
+    return Math.max(1, Math.round(sum * 100));
+  }
+  function radarSVG(v, color) {
+    var grid = '', i, a, r, gp;
+    for (var ring = 1; ring <= 3; ring++) {
+      gp = [];
+      for (i = 0; i < 5; i++) {
+        a = -Math.PI / 2 + i * Math.PI * 2 / 5;
+        r = 40 * ring / 3;
+        gp.push((50 + Math.cos(a) * r).toFixed(1) + ',' + (50 + Math.sin(a) * r).toFixed(1));
+      }
+      grid += '<polygon points="' + gp.join(' ') + '" fill="none" stroke="rgba(126,240,207,' + (0.07 + ring * 0.03) + ')" stroke-width="1"/>';
+    }
+    for (i = 0; i < 5; i++) {
+      a = -Math.PI / 2 + i * Math.PI * 2 / 5;
+      grid += '<line x1="50" y1="50" x2="' + (50 + Math.cos(a) * 40).toFixed(1) + '" y2="' + (50 + Math.sin(a) * 40).toFixed(1) + '" stroke="rgba(126,240,207,0.10)" stroke-width="1"/>';
+    }
+    var pts = [], dots = '';
+    for (i = 0; i < 5; i++) {
+      a = -Math.PI / 2 + i * Math.PI * 2 / 5;
+      r = 40 * v[i];
+      var px = (50 + Math.cos(a) * r).toFixed(1), py = (50 + Math.sin(a) * r).toFixed(1);
+      pts.push(px + ',' + py);
+      dots += '<circle cx="' + px + '" cy="' + py + '" r="1.9" fill="' + color + '"/>';
+    }
+    return '<svg viewBox="0 0 100 100">' + grid +
+      '<polygon points="' + pts.join(' ') + '" fill="' + color + '44" stroke="' + color + '" stroke-width="1.6" stroke-linejoin="round"/>' +
+      dots + '</svg>';
+  }
+  function renderStatsRadar(m) {
+    var bodyEl = document.getElementById('statsBody');
+    if (!bodyEl) return;
+    var cells = MEASURED.map(function (r, i) {
+      var v = radarVals(r, m);
+      var h = HEROES[i];
+      return '<div class="radar-card">' +
+        '<div class="rc-name" style="color:' + h.color + '">' + h.name + '</div>' +
+        radarSVG(v, h.color) +
+        '<div class="rc-score">综合 <b>' + radarScore(v) + '</b></div></div>';
+    }).join('');
+    bodyEl.innerHTML = '<div class="radar-grid">' + cells + '</div>';
+  }
   function renderStats() {
+    statsTabsSync();
     var maxv = {};
     STAT_COLS.forEach(function (c) {
       var m = 1;
@@ -3778,6 +3922,11 @@
       maxv[c.key] = m;
     });
     var legendEl = document.getElementById('statsLegend');
+    if (statsView === 'radar') {
+      if (legendEl) legendEl.textContent = '五维：爆发 / 输出 / 生存 / 血量 / 移速（从顶点顺时针）。维度按全场最高值归一，综合分是按 25/25/25/15/10 加权平均的能力值（0~100）。不做两两对打：每个英雄只算自己的五维，再和全场最高值比较，人数再多也是线性的。';
+      renderStatsRadar(radarMax());
+      return;
+    }
     if (legendEl) legendEl.textContent = MEASURE_INFO;
     var head = '<div class="st-row st-head"><div class="st-name">英雄</div>' +
       STAT_COLS.map(function (c) { return '<div class="st-col">' + c.label + '</div>'; }).join('') + '</div>';
@@ -3909,6 +4058,18 @@
   });
   if (achClose) achClose.addEventListener('click', function () { achPanel.classList.remove('on'); });
 
+  var statsTabsEl = document.getElementById('statsTabs');
+  if (statsTabsEl) {
+    statsTabsEl.addEventListener('click', function (e) {
+      var b = e.target;
+      if (!b || !b.getAttribute) return;
+      var v = b.getAttribute('data-v');
+      if (!v || v === statsView) return;
+      statsView = v;
+      renderStats();
+      sfx('ui', 0.5);
+    });
+  }
   document.getElementById('statsBtn').addEventListener('click', function () {
     renderStats();
     statsEl.classList.add('on');
@@ -3925,6 +4086,7 @@
     var h = HEROES[heroInt];
     state.units.length = 0;
     state.turrets.length = 0;
+    state.turretsPlaced = 0;
     state.bullets.length = 0;
     state.zones.length = 0;
     state.slashes.length = 0;
@@ -3948,8 +4110,11 @@
     state.wave = 0; state.waveT = 3.5; state.resting = true;
 
     var ffa = state.mode === 'ffa';
-    state.hpMul = ffa ? CFG.ffa.hpMul : CFG.enemy.hpMul;
-    state.dmgMul = ffa ? CFG.ffa.dmgMul : CFG.enemy.dmgMul;
+    // 擂台是 1v1：普通档对手六成面板，困难档打满面板
+    var gaunt = (state.mode === 'gauntlet');
+    var gMul = gaunt ? (state.finalMode ? 1 : 0.6) : 0;
+    state.hpMul = gaunt ? gMul : (ffa ? CFG.ffa.hpMul : CFG.enemy.hpMul);
+    state.dmgMul = gaunt ? gMul : (ffa ? CFG.ffa.dmgMul : CFG.enemy.dmgMul);
 
     playerUnit = makeUnit('p', heroInt, WORLD.w / 2, WORLD.h / 2);
     playerUnit.isPlayer = true;
@@ -3968,6 +4133,7 @@
           playerUnit.y + 54 + Math.floor(mi / 3) * 56);
         ally.isAlly = true;
         ally.invuln = 1.4;
+        applyAchBuff(ally);      // 队友也带上该英雄已装备的徽章
         state.units.push(ally);
       }
     }
@@ -4035,6 +4201,7 @@
           playerUnit.x - 60, WORLD.h * 0.5 + (ai2 - (A.length - 1) / 2) * 90);
         ally2.isAlly = true;
         ally2.invuln = 1.4;
+        applyAchBuff(ally2);
         state.units.push(ally2);
       }
       var bx0 = WORLD.w * 0.74;
@@ -4048,7 +4215,7 @@
 
     for (var k = 0; k < skEls.length; k++) {
       skEls[k].style.setProperty('--c', h.color);
-      var nm = skEls[k].querySelector('.sk-name');
+      var nm = skEls[k].querySelector('.sk-nm');
       if (nm) nm.textContent = h.skills[k].name;
       var ic = skEls[k].querySelector('.sk-ic');
       if (ic) {
@@ -4153,6 +4320,16 @@
   });
 
   // ================================================================ AI
+  // AI 找目标：0.2 秒左右刷新一次，目标死了立刻换，别每帧重扫全场
+  function aiTarget(u) {
+    var cur = u._tg;
+    if (cur && !cur.dead && state.t < (u._tgT || 0)) return cur;
+    if (!cur && state.t < (u._tgT || 0)) return null;
+    u._tg = nearestFoeUnit(u);
+    u._tgT = state.t + 0.14 + Math.random() * 0.12;
+    return u._tg;
+  }
+
   function pickTarget(u, dt) {
     if (state.mode !== 'ffa') return nearestFoeUnit(u);
     u.retargetT = (u.retargetT || 0) - dt;
@@ -4306,7 +4483,7 @@
     // 生存模式：桥里的单位先走到桥口，避免贴桥壁卡死。
     // 但如果目标本身也在桥里，就直接追，别把它拽回桥口（否则会在交界处来回抖）
     if ((u.mob || u.isBoss) && state.mode === 'survival' && u.x < SURV.mainLeft - 4) {
-      var wt = nearestFoeUnit(u);
+      var wt = aiTarget(u);
       if (!wt || wt.x >= SURV.mainLeft - 12) {
         var mouthX = SURV.mainLeft + 70, mouthY = WORLD.h / 2;
         var dxb = mouthX - u.x, dyb = mouthY - u.y;
@@ -4337,7 +4514,7 @@
       return;
     }
     if (u.mob && u.kind === 'mega') {
-      var gt = nearestFoeUnit(u);
+      var gt = aiTarget(u);
       if (!gt) { u.dx = 0; u.dy = 0; return; }
       var gd = Math.hypot(gt.x - u.x, gt.y - u.y);
       var ga = Math.atan2(gt.y - u.y, gt.x - u.x);
@@ -4390,7 +4567,7 @@
       return;
     }
     if (u.mob) {
-      var mt = nearestFoeUnit(u);
+      var mt = aiTarget(u);
       if (!mt) { u.dx = 0; u.dy = 0; return; }
       var md = Math.hypot(mt.x - u.x, mt.y - u.y);
       var ma = Math.atan2(mt.y - u.y, mt.x - u.x);
@@ -4519,7 +4696,12 @@
     } else if (u.hero === 8) {
       if (u.parry > 0 && (u.parryAge || 0) > 1.3) { useSkill(u, 0); return; }  // 空放招架就取消
       if (c[1] <= 0 && d < 420) { useSkill(u, 1); return; }
-      if (c[0] <= 0 && !u.parry && (willBeHit(u) || d < 150)) { useSkill(u, 0); return; }
+      if (c[0] <= 0 && !u.parry) {
+        // 预判也限频：每 0.1 秒左右算一次，够用来决定举盾
+        u._wbT = (u._wbT || 0) - dt;
+        if (u._wbT <= 0) { u._wb = willBeHit(u); u._wbT = 0.09 + Math.random() * 0.06; }
+        if (u._wb || d < 150) { useSkill(u, 0); return; }
+      }
     } else if (u.hero === 6) {
       if (c[2] <= 0 && d < 780) { useSkill(u, 2); return; }
       if (!u.empower && c[1] <= 0 && c[0] <= 0.05) { useSkill(u, 1); return; }
@@ -4976,7 +5158,9 @@
         if (b.hits.indexOf(e) >= 0) continue;
         if (segCircle(b.px, b.py, b.x, b.y, e.x, e.y, (e.r || 16) + b.r)) {
           b.hits.push(e);
-          damage(e, b.dmg, { crit: b.kind === 'ball', srcTeam: b.team, src: b.owner || b.src });
+          var bd = b.dmg;
+          if (b.pctHp) bd += e.maxHp * b.pctHp;   // 附带最大生命值伤害（枢机的能量球）
+          damage(e, bd, { crit: b.kind === 'ball', srcTeam: b.team, src: b.owner || b.src });
           if (b.kind === 'wave' && b.cast && b.cast.owner) {
             spawnOrb(b.cast.owner, b.x, b.y);
           }
@@ -5013,36 +5197,51 @@
     }
   }
 
+  // 炮台更新：每帧只轮转一小批，按「距上次处理过了多久」补时间。
+  // 只有冷却真正走完（达到发射条件）才去找目标，平时不做任何遍历。
+  var turretCursor = 0;
+  var TURRET_PER_FRAME = 10;
   function updateTurrets(dt) {
-    for (var i = state.turrets.length - 1; i >= 0; i--) {
-      var t = state.turrets[i];
-      if (t.hp <= 0) { state.turrets.splice(i, 1); continue; }
-      t.born += dt;
-      t.cd -= dt;
-      if (t.hurt > 0) t.hurt -= dt;
-      var list = foes(t.team);
+    var arr = state.turrets;
+    var n = arr.length;
+    if (!n) { turretCursor = 0; return; }
+    var steps = Math.min(TURRET_PER_FRAME, n);
+    for (var k = 0; k < steps; k++) {
+      if (turretCursor >= arr.length) turretCursor = 0;
+      var idx = turretCursor;
+      var t = arr[idx];
+      turretCursor++;
+      if (t.hp <= 0) { arr.splice(idx, 1); continue; }
+      var el = state.t - (t.lastT === undefined ? state.t : t.lastT);
+      t.lastT = state.t;
+      if (!(el > 0)) continue;
+      if (el > 0.5) el = 0.5;                 // 隔太久只补半秒，避免一次跳太多
+      t.born += el;
+      if (t.hurt > 0) t.hurt -= el;
+      t.cd -= el;
+      if (t.cd > 0) continue;                 // 还没到发射条件：不找目标、不建对象
+      // 到点了才扫描一次
       var best = null, bd = t.range;
-      for (var j = 0; j < list.length; j++) {
-        var e = list[j];
-        if (e.isTurret) continue;
+      var us = state.units;
+      for (var j = 0; j < us.length; j++) {
+        var e = us[j];
+        if (e.team === t.team || e.dead || e.isTurret) continue;
         var d = Math.hypot(e.x - t.x, e.y - t.y);
         if (d < bd) { bd = d; best = e; }
       }
-      if (!best) continue;
+      if (!best) { t.cd = 0.15; continue; }   // 没目标：稍后再看，不空转
       t.ang = Math.atan2(best.y - t.y, best.x - t.x);
-      if (t.cd <= 0) {
-        t.cd = CFG.turret.rate;
-        state.bullets.push({
-          kind: 'shot', owner: t, team: t.team, color: t.team === 'p' ? '#9fd8ff' : '#ff9a9a',
-          x: t.x + Math.cos(t.ang) * 18, y: t.y + Math.sin(t.ang) * 18,
-          px: t.x, py: t.y,
-          vx: Math.cos(t.ang) * 900, vy: Math.sin(t.ang) * 900,
-          dmg: t.dmg, r: 3.5, life: 2, t: 0, pierce: false, hits: [],
-          range: t.range + 60, traveled: 0
-        });
-        spawnParticle(t.x + Math.cos(t.ang) * 18, t.y + Math.sin(t.ang) * 18, '#dfefff',
-          Math.cos(t.ang) * 120, Math.sin(t.ang) * 120, 3, 0.16);
-      }
+      t.cd = CFG.turret.rate;
+      state.bullets.push({
+        kind: 'shot', owner: t, team: t.team, color: t.team === 'p' ? '#9fd8ff' : '#ff9a9a',
+        x: t.x + Math.cos(t.ang) * 18, y: t.y + Math.sin(t.ang) * 18,
+        px: t.x, py: t.y,
+        vx: Math.cos(t.ang) * 900, vy: Math.sin(t.ang) * 900,
+        dmg: t.dmg, r: 3.5, life: 2, t: 0, pierce: false, hits: [],
+        range: t.range + 60, traveled: 0
+      });
+      spawnParticle(t.x + Math.cos(t.ang) * 18, t.y + Math.sin(t.ang) * 18, '#dfefff',
+        Math.cos(t.ang) * 120, Math.sin(t.ang) * 120, 3, 0.16);
     }
   }
 
@@ -5179,7 +5378,9 @@
       return;
     }
     // 每赢一场回三成血
-    playerUnit.hp = Math.min(playerUnit.maxHp, playerUnit.hp + playerUnit.maxHp * 0.3);
+    // 每赢一场回血：普通三成，困难只回一成半
+    var healK = state.finalMode ? 0.15 : 0.3;
+    playerUnit.hp = Math.min(playerUnit.maxHp, playerUnit.hp + playerUnit.maxHp * healK);
     playerUnit.cds = [0, 0, 0];
     playerUnit.x = WORLD.w * 0.3;
     playerUnit.y = WORLD.h * 0.5;
@@ -5741,6 +5942,7 @@
   }
 
   function drawFog() {
+    if (settings.eco) return;      // 节能：整层雾不画（它每帧要建两个大径向渐变）
     var f = state.fog;
     if (!f || f.a <= 0.01) return;
     var cx = f.x, cy = f.y, rr = f.r;
@@ -5777,6 +5979,7 @@
   }
 
   function drawMotes(dt) {
+    if (settings.eco) return;      // 节能：浮尘不画
     if (!motes) initMotes();
     var vw = viewW(), vh = viewH();
     ctx.save();
@@ -6760,9 +6963,13 @@
     ctx.globalAlpha = flick ? 0.45 : 1;
     var bob = Math.sin(state.t * 2.2 + (u.seed || 0)) * 1.5;
     ctx.translate(u.x, u.y + bob);
-    // 外发光
-    ctx.shadowColor = isP ? rgba(u.color, 0.85) : 'rgba(255,70,90,0.9)';
-    ctx.shadowBlur = 14;
+    // 外发光（节能模式下小怪不发光，英雄和首领保留，一眼能分清主次）
+    if (!(settings.eco && u.mob && !u.isBoss)) {
+      ctx.shadowColor = isP ? rgba(u.color, 0.85) : 'rgba(255,70,90,0.9)';
+      ctx.shadowBlur = 14;
+    } else {
+      ctx.shadowBlur = 0;
+    }
     ctx.fillStyle = unitBodyGrad(u, hk);
     ctx.beginPath(); ctx.arc(0, 0, u.r, 0, Math.PI * 2); ctx.fill();
     ctx.shadowBlur = 0;
@@ -7689,6 +7896,19 @@
     for (var i = 0; i < skEls.length; i++) {
       var el = skEls[i];
       var a = HEROES[u.hero].skills[i];
+      if (i === 0) {
+        var pctEl = el.querySelector('.sk-pct');
+        if (pctEl) {
+          var tn = state.turretsPlaced || 0;
+          var pv2 = Math.min(50, tn);
+          if (u.hero === 6 && pv2 > 0) {
+            pctEl.textContent = pv2 + '%';
+            pctEl.classList.add('on');
+          } else {
+            pctEl.classList.remove('on');
+          }
+        }
+      }
       var numEl0 = el.querySelector('.sk-cdnum');
       if (a.passive) {
         var pv = passiveCount(u);
@@ -8166,7 +8386,7 @@
       // HUD 是 DOM 操作，每帧写一次会反复触发样式计算；限到约 20Hz，肉眼无差但省不少
       hudAcc += dt;
       if (hudAcc >= 0.05) { hudAcc = 0; updateHUD(); }
-      if (document.body.classList.contains('showMenu')) drawDust(dt);
+      if (!settings.eco && document.body.classList.contains('showMenu')) drawDust(dt);
     } catch (err) {
       if (!frame.warned) { frame.warned = true; try { console.error('[英雄试炼场]', err); } catch (e) {} }
     }
